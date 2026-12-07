@@ -5,6 +5,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-07
+
+### Changed
+
+- Router (`skills/work/SKILL.md`): added prompt-cache hot-burst discipline, strategic 1–5 year seam check for multi-unit/high-risk work, and tightened `User calls` so engineering, security, privacy, CI, testing, and routine wording stay autonomous with accountable decision logs.
+
+Upstream: pstack 0.15.36 (`c742dd6`), mattpocock/skills v1.3.2 (`d1478fc`).
+
 ## [0.8.2] - 2026-11-20
 
 ### Fixed
