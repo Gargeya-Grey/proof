@@ -5,6 +5,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-07
+
+### Fixed
+
+- Router (`skills/work/SKILL.md`): the Economy rule on cache-hot bursts no longer states a 5-minute prompt-cache window for every host. The window is the host's (about 1 hour in Claude Code on a subscription, 5 minutes in usage overage), so a short wait no longer forces a handoff and a cold restart.
+
+Upstream: pstack 0.15.36 (`c742dd6`), mattpocock/skills v1.3.2 (`d1478fc`).
+
 ## [0.8.3] - 2026-12-07
 
 ### Changed
