@@ -5,6 +5,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-08
+
+### Changed
+
+- `work` skill: the orchestration-skill row says the user starts an owner-only skill such as `task-graph`. The model asks the user to start it and never starts it itself.
+
+Upstream: pstack 0.15.36 (`c742dd6`), mattpocock/skills v1.3.2 (`d1478fc`).
+
 ## [0.8.4] - 2026-12-07
 
 ### Fixed
