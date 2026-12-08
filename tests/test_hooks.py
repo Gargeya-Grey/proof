@@ -805,7 +805,7 @@ class HooksJsonTests(unittest.TestCase):
         if allowed is not None:
             self.assertLessEqual(imported, allowed)
         else:
-            self.assertLessEqual(imported, {"json", "os", "sys", "tempfile", "time", "pathlib"})
+            self.assertLessEqual(imported, {"json", "os", "re", "sys", "tempfile", "time", "pathlib"})
 
 
 if __name__ == "__main__":

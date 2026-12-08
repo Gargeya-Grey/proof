@@ -5,6 +5,16 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-08
+
+### Fixed
+
+- The router keeps the proof map that a project's verification skill names. When only the publishing of a task graph is reserved, it uses the host's task-file protocol.
+- The router names a playbook for a change with no route, counts a database schema or migration as code that a caller drives, says that review limits give no permission to push, sends this plugin's own skills to `skills/`, and searches unchanged files for an escape's class.
+- `tools/doctor.py` compares whole plugin trees, checks the enabled T3 Code profiles, and exits 1 on a missing copy or a host it cannot verify (every Grok). For a local-folder marketplace it compares that folder, not the cache.
+
+Upstream: pstack 0.15.36 (`c742dd6`), mattpocock/skills v1.3.2 (`d1478fc`).
+
 ## [0.9.0] - 2026-12-08
 
 ### Changed
