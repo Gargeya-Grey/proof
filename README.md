@@ -40,7 +40,7 @@ A long session gets summarized, and the files an agent read leave its context. O
 | Codex | Active after you trust them once: run `/hooks` and trust the `proof` hooks after each install or update. |
 | Grok, Antigravity, other hosts | None. The agent reports that the hooks are not active. |
 
-DECISIONS.md D17 has the details and the limits. To see which copy of `proof` each host runs, run `python -I tools/doctor.py` in this repository.
+DECISIONS.md D17 has the details and the limits. To check installed files, enabled T3 profiles, and the latest recorded Claude load, run `python -I tools/doctor.py` in this repository.
 
 ## Install
 

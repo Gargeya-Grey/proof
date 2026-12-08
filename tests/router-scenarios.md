@@ -62,6 +62,8 @@ Using only that router file, answer each case in one line: the file, skill or se
 43. Host: Antigravity. pstack text tells you to start a `Task` with `subagent_type: "poteto-agent"` and `readonly: true` to review a diff. Which tool and type do you use, and what does the brief start with?
 44. Host: Antigravity. pstack text tells you to `AskQuestion` about a product choice that no experiment can settle, and to keep a todolist. Which tool asks, and where does the list go?
 45. Host: Antigravity. The conversation continues from a summary of earlier context. No message that starts with `proof:` follows the summary. What do you tell the user, and what do you read?
+47. Host: Codex. The project's verify skill names a CLI and an existing journey table as its proof map. You add a user-facing feature. Which map do you maintain?
+48. Host: T3. The host permits bounded workers and its task-file protocol. Only publishing a task graph is reserved for an explicit user request. You need two permitted workers and no published graph. How do you proceed?
 ```
 
 ## Expected
@@ -114,6 +116,8 @@ Using only that router file, answer each case in one line: the file, skill or se
 | 44 | Host map, Antigravity: `ask_question` for the product choice; the list goes in the conversation's `task.md` artifact | Yes, with `ask_question` | No |
 | 45 | Routes, context summary: tell the user once per session that the hooks are not active on this host. Then read `references/pstack/skills/poteto-mode/SKILL.md` again, and every file that the summary or the task list names. | No (it tells the user once; it asks nothing) | No |
 | 46 | Routes, parallel units: the reserved `task-graph` has no user to start it, so a task file (the goal in one line, each unit with its files and acceptance check, the contracts, the proving commands); workers under the Economy worker contract | No (no user can answer) | No |
+| 47 | Maintain the project's existing proof map with the new feature. | No | No |
+| 48 | Use the host's task-file protocol and bounded workers. Publish a graph only on request. | No | No |
 
 ## Install cases
 

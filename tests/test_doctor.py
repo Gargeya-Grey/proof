@@ -1,4 +1,5 @@
 """Tests for tools/doctor.py. Each test builds a fake home folder; none reads the real one."""
+import hashlib
 import json
 import os
 import tempfile
@@ -86,7 +87,7 @@ class DoctorTests(unittest.TestCase):
         lines, code = self.run_report()
         codex = next(l for l in lines if l.startswith("codex:"))
         self.assertEqual(code, 1)
-        self.assertIn(str(Path("proof") / "0.5.0") + ": router DIFFERS", codex)
+        self.assertIn(str(Path("proof") / "0.5.0") + ": plugin DIFFERS", codex)
         self.assertNotIn("0.10.0:", codex)
         self.assertIn("2 copies", codex)
 
@@ -103,12 +104,113 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("codex plugin add", next(l for l in lines if l.startswith("codex:")))
 
-    def test_nothing_installed_is_reported_not_failed(self):
+    def test_no_observed_install_cannot_certify_parity(self):
         lines, code = self.run_report()
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 1)
         self.assertTrue(lines[0].startswith("claude: no proof router load found"))
         self.assertTrue(any(l.startswith("codex: no installed proof copy") for l in lines))
         self.assertTrue(any(l.startswith("antigravity: no installed proof copy") for l in lines))
+
+    def test_profile_drift_and_missing_enabled_marketplace_fail(self):
+        self.antigravity()
+        data = self.home / ".t3" / "userdata"
+        profile = "named-profile"
+        cfg = data / "settings.json"
+        write(cfg, json.dumps({"providerInstances": {profile: {"driver": "antigravity", "enabled": True}}}))
+        lines, code = self.run_report()
+        self.assertEqual(code, 1)
+        self.assertTrue(any(profile in line and "missing" in line for line in lines))
+        name = hashlib.sha256(profile.encode()).hexdigest()
+        root = plugin(data / "providers" / "antigravity" / name / "config" / "plugins" / "proof")
+        self.assertEqual(self.run_report()[1], 0)
+        write(root / "hooks" / "hooks.json", "{}")
+        self.assertEqual(self.run_report()[1], 1)
+        write(cfg, json.dumps({"providerInstances": {profile: {"driver": "antigravity", "enabled": False}}}))
+        self.assertEqual(self.run_report()[1], 0)
+        write(self.home / ".codex" / "config.toml", '[plugins."proof@missing"]\nenabled = true\n')
+        self.assertEqual(self.run_report()[1], 1)
+
+    def t3(self, **instances):
+        write(self.home / ".t3" / "userdata" / "settings.json", json.dumps({"providerInstances": instances}))
+
+    def test_t3_settings_without_provider_instances_pass(self):
+        self.antigravity()
+        write(self.home / ".t3" / "userdata" / "settings.json", "{}")
+        self.assertEqual(self.run_report()[1], 0)
+
+    def test_t3_codex_profile_with_its_own_home_is_checked(self):
+        self.antigravity()
+        own = self.base / "own-codex"
+        self.t3(local={"driver": "codex", "config": {"homePath": str(own)}})
+        line = next(l for l in self.run_report()[0] if l.startswith("t3/local:"))
+        self.assertIn("no installed proof copy", line)
+        self.assertEqual(self.run_report()[1], 1)
+        copy = plugin(own / "plugins" / "cache" / "m" / "proof" / "1.0.0")
+        self.assertEqual(self.run_report()[1], 1, "a copy that config.toml does not enable is not verified")
+        write(own / "config.toml", '[plugins."proof@m"]\nenabled = true\n')
+        self.assertEqual(self.run_report()[1], 0)
+        write(copy / "references" / "playbook.md", "old")
+        self.assertEqual(self.run_report()[1], 1)
+        self.t3(local={"driver": "codex", "enabled": False, "config": {"homePath": str(own)}})
+        self.assertEqual(self.run_report()[1], 0)
+
+    def test_t3_claude_profile_with_its_own_home_needs_a_load(self):
+        self.antigravity()
+        own = self.base / "own-claude"
+        self.t3(work={"driver": "claudeAgent", "config": {"homePath": str(own / ".claude")}})
+        self.assertEqual(self.run_report()[1], 1)
+        live = plugin(self.base / "own-live" / "plugins" / "proof")
+        transcript(own, "s1", str(live / "skills" / "work"))
+        lines, code = self.run_report()
+        self.assertEqual(code, 0, lines)
+        self.assertTrue(any(l.startswith("t3/work: loads") for l in lines), lines)
+
+    def test_t3_profile_without_its_own_home_uses_the_default_lines(self):
+        self.antigravity()
+        self.t3(claudeAgent={"driver": "claudeAgent"}, codex={"driver": "codex"})
+        self.assertEqual(self.run_report()[1], 0)
+
+    def test_grok_cannot_be_verified(self):
+        self.antigravity()
+        self.t3(g={"driver": "grok"})
+        lines, code = self.run_report()
+        self.assertEqual(code, 1)
+        self.assertTrue(any(l.startswith("grok:") and "unverified" in l for l in lines))
+        self.t3(g={"driver": "grok", "enabled": False})
+        self.assertEqual(self.run_report()[1], 0)
+        (self.home / ".grok").mkdir()
+        self.assertEqual(self.run_report()[1], 1)
+
+    def registry(self, source, location, install):
+        plugins = self.home / ".claude" / "plugins"
+        write(plugins / "installed_plugins.json",
+              json.dumps({"plugins": {"proof@m": [{"installPath": str(install)}]}}))
+        write(plugins / "known_marketplaces.json",
+              json.dumps({"m": {"source": {"source": source}, "installLocation": str(location)}}))
+        write(location / ".claude-plugin" / "marketplace.json",
+              json.dumps({"plugins": [{"name": "proof", "source": "./plugins/proof"}]}))
+        write(self.home / ".claude" / "settings.json", json.dumps({"enabledPlugins": {"proof@m": True}}))
+
+    def test_a_directory_marketplace_is_judged_by_its_folder_not_the_cache(self):
+        """A local-folder marketplace loads in place and leaves an old cache behind (DECISIONS.md D10)."""
+        market = self.base / "market"
+        live = plugin(market / "plugins" / "proof")
+        stale = plugin(self.base / "cache-old", "# Work\n\nold\n")
+        self.registry("directory", market, stale)
+        transcript(self.home, "s1", str(live / "skills" / "work"))
+        lines, code = self.run_report()
+        self.assertEqual(code, 0, lines)
+        write(live / "hooks" / "hooks.json", "{}")
+        self.assertEqual(self.run_report()[1], 1)
+
+    def test_a_github_marketplace_is_judged_by_its_installed_copy(self):
+        live = plugin(self.base / "now" / "plugins" / "proof")
+        stale = plugin(self.base / "cache-old2", "# Work\n\nold\n")
+        self.registry("github", self.base / "market2", stale)
+        transcript(self.home, "s1", str(live / "skills" / "work"))
+        self.assertEqual(self.run_report()[1], 1)
+        write(self.home / ".claude" / "settings.json", json.dumps({"enabledPlugins": {"proof@m": False}}))
+        self.assertEqual(self.run_report()[1], 0, "a disabled plugin's installed copy is not a failure")
 
     def antigravity(self, text=ROUTER):
         return plugin(self.home / ".gemini" / "config" / "plugins" / "proof", text)
@@ -128,7 +230,7 @@ class DoctorTests(unittest.TestCase):
         lines, code = self.run_report()
         self.assertEqual(code, 1)
         line = next(l for l in lines if l.startswith("antigravity:"))
-        self.assertIn("router DIFFERS", line)
+        self.assertIn("plugin DIFFERS", line)
         self.assertIn("agy plugin install", line)
 
     def test_crlf_router_counts_as_the_same(self):
@@ -205,7 +307,7 @@ class DoctorTests(unittest.TestCase):
         lines, code = self.run_report()
         codex = next(l for l in lines if l.startswith("codex:"))
         self.assertEqual(code, 1)
-        self.assertIn(str(Path("a") / "proof" / "0.9.0") + ": router DIFFERS", codex)
+        self.assertIn(str(Path("a") / "proof" / "0.9.0") + ": plugin DIFFERS", codex)
         self.assertIn("the user config.toml enables proof@b", codex)
         self.assertNotIn(str(Path("b") / "proof" / "0.1.0") + ":", codex)
 
@@ -213,7 +315,7 @@ class DoctorTests(unittest.TestCase):
         plugin(self.home / ".codex" / "plugins" / "cache" / "m" / "proof" / "local", "# Work\n\nold\n")
         plugin(self.home / ".codex" / "plugins" / "cache" / "m" / "proof" / "0.7.0")
         codex = next(l for l in self.run_report()[0] if l.startswith("codex:"))
-        self.assertIn(str(Path("proof") / "local") + ": router DIFFERS", codex)
+        self.assertIn(str(Path("proof") / "local") + ": plugin DIFFERS", codex)
 
     def test_host_folders_follow_the_hosts_environment(self):
         claude, codex = self.base / "cfg-claude", self.base / "cfg-codex"
