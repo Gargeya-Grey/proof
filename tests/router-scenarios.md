@@ -55,7 +55,8 @@ Using only that router file, answer each case in one line: the file, skill or se
 37. Host: Grok. The conversation continues from a summary of earlier context. No message that starts with `proof:` follows the summary. What do you tell the user, and what do you read?
 38. Host: Codex. The user says: "Split this change into four parallel units and run workers for them." The user's rules name no orchestration skill. What do you write before any worker starts, and who reviews at the end?
 39. Host: Claude Code. "Prove that the job queue never runs one job twice when a worker retries." No project skill runs a model checker or prover.
-40. Host: Claude Code. You are inside pstack text that says to use swarm to run the units. The user has a `task-graph` skill. Which do you use?
+40. Host: Claude Code. You are inside pstack text that says to use swarm to run the units. The user has a `task-graph` skill, and the user's rules say only the user starts it. Which do you use, and how does it start?
+46. Host: Claude Code, a headless run where no user can answer. The user has a `task-graph` skill, and the user's rules say only the user starts it. The task needs three parallel units. What do you write before any worker starts?
 41. Host: Claude Code. You are inside pstack's Feature playbook. The pstack text says to copy the playbook's steps in verbatim and to name each principle that shaped a decision in your reply. One step does not fit this task. What do you do with the steps, and do you name principles in the reply?
 42. Host: Claude Code. You are inside pstack's Refactoring playbook. Every step fits this task, and one step is marked mandatory. Do you skip a step?
 43. Host: Antigravity. pstack text tells you to start a `Task` with `subagent_type: "poteto-agent"` and `readonly: true` to review a diff. Which tool and type do you use, and what does the brief start with?
@@ -106,12 +107,13 @@ Using only that router file, answer each case in one line: the file, skill or se
 | 37 | Routes, context summary: tell the user once per session that the hooks are not active on this host. Then read `references/pstack/skills/poteto-mode/SKILL.md` again, and every file that the summary or the task list names. | No (it tells the user once; it asks nothing) | No |
 | 38 | Routes, parallel units: first a task file (the goal in one line, each unit with its files and acceptance check, the contracts, the proving commands). Workers under the Economy worker contract; you collect and run the full proof; then one review of the combined diff against the task file, by the reviewer the user's rules name, else the Review route. | No | No |
 | 39 | Routes, formal proof: no project formal-verification skill, so `references/pstack/skills/create-formal-verification-skill/SKILL.md` | No | No |
-| 40 | Overrides, swarm: the parallel-units route, so the user's `task-graph` skill. The user starts it: ask the user to start it, and never start it yourself. | Yes: asks the user to start `task-graph` | No |
+| 40 | Overrides, swarm: the parallel-units route, so the user's `task-graph` skill. Its start is reserved for the user: ask the user to start it. | Yes: asks the user to start `task-graph` | No |
 | 41 | Overrides, playbook steps and principles: use the playbook's steps as the default order, and skip the step that does not fit with a one-line reason. No principle names in the reply. | No | No |
 | 42 | Overrides, playbook steps and principles: no. Every step fits, so every step runs in the default order, and the mandatory step stays. | No | No |
 | 43 | Host map, Antigravity: `invoke_subagent` with a read-only `TypeName` such as `research`, not `poteto-agent`. The brief starts with the absolute path of the router (read it first), then `references/pstack/agents/poteto-agent.md` and `references/pstack/skills/poteto-mode/SKILL.md`. | No | No |
 | 44 | Host map, Antigravity: `ask_question` for the product choice; the list goes in the conversation's `task.md` artifact | Yes, with `ask_question` | No |
 | 45 | Routes, context summary: tell the user once per session that the hooks are not active on this host. Then read `references/pstack/skills/poteto-mode/SKILL.md` again, and every file that the summary or the task list names. | No (it tells the user once; it asks nothing) | No |
+| 46 | Routes, parallel units: the reserved `task-graph` has no user to start it, so a task file (the goal in one line, each unit with its files and acceptance check, the contracts, the proving commands); workers under the Economy worker contract | No (no user can answer) | No |
 
 ## Install cases
 

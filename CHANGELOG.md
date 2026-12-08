@@ -9,7 +9,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
-- `work` skill: the orchestration-skill row says the user starts an owner-only skill such as `task-graph`. The model asks the user to start it and never starts it itself.
+- `work` skill: when the user's orchestration skill (for example `task-graph`) or the user's rules reserve its start for the user, the model asks the user to start it. In a headless run with no user to start it, the model writes the task file instead. Other orchestration skills start as before.
 
 Upstream: pstack 0.15.36 (`c742dd6`), mattpocock/skills v1.3.2 (`d1478fc`).
 
