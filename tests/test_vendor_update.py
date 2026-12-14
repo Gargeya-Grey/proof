@@ -224,7 +224,7 @@ class MentionTests(unittest.TestCase):
         self.assertFalse(self.hit("run /setup-pstack-more first", "setup-pstack"))
 
     def test_is_mapped_whole_word(self):
-        self.assertTrue(vendor.is_mapped("| swarm, Orchestrate |", "swarm"))
+        self.assertTrue(vendor.is_mapped("| swarm, Autopilot-full |", "swarm"))
         self.assertFalse(vendor.is_mapped("swarmed and swarm-x", "swarm"))
         self.assertFalse(vendor.is_mapped("pre-swarm", "swarm"))
 

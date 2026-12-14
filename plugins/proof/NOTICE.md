@@ -6,7 +6,7 @@ The `proof` plugin vendors third-party skill text byte for byte. Do not edit the
 
 | Name | Repository | Commit | Version | License |
 |---|---|---|---|---|
-| pstack | https://github.com/cursor/plugins | `c742dd61706fbacc1b95f1a20b7b988cf096ce6c` | 0.15.36 | [MIT](LICENSES/pstack.txt) |
+| pstack | https://github.com/cursor/plugins | `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb` | 0.15.51 | [MIT](LICENSES/pstack.txt) |
 | mattpocock | https://github.com/mattpocock/skills | `d1478fcb140db0b93c0c8df17bcfd311844749d0` | v1.3.2 | [MIT](LICENSES/mattpocock-skills.txt) |
 
 ## Vendored folders
@@ -15,7 +15,7 @@ The `proof` plugin vendors third-party skill text byte for byte. Do not edit the
 
 - `LICENSES` (1 file)
 - `references/pstack/agents` (2 files)
-- `references/pstack/skills/architect` (4 files)
+- `references/pstack/skills/architect` (1 file)
 - `references/pstack/skills/arena` (1 file)
 - `references/pstack/skills/benchmark-checklist` (1 file)
 - `references/pstack/skills/blast-radius` (1 file)
@@ -23,13 +23,13 @@ The `proof` plugin vendors third-party skill text byte for byte. Do not edit the
 - `references/pstack/skills/create-formal-verification-skill` (1 file)
 - `references/pstack/skills/create-verification-skill` (4 files)
 - `references/pstack/skills/figure-it-out` (1 file)
-- `references/pstack/skills/how` (3 files)
+- `references/pstack/skills/how` (1 file)
 - `references/pstack/skills/in-your-own-words` (1 file)
 - `references/pstack/skills/interrogate` (1 file)
 - `references/pstack/skills/maintain-formal-verification-skill` (1 file)
 - `references/pstack/skills/maintain-verification-skill` (1 file)
 - `references/pstack/skills/no-comments` (1 file)
-- `references/pstack/skills/poteto-mode` (43 files)
+- `references/pstack/skills/poteto-mode` (41 files)
 - `references/pstack/skills/principle-attack-the-premise` (1 file)
 - `references/pstack/skills/principle-boundary-discipline` (1 file)
 - `references/pstack/skills/principle-build-the-lever` (1 file)
@@ -59,7 +59,7 @@ The `proof` plugin vendors third-party skill text byte for byte. Do not edit the
 - `references/pstack/skills/technical-writing` (1 file)
 - `references/pstack/skills/typescript-best-practices` (2 files)
 - `references/pstack/skills/unslop` (1 file)
-- `references/pstack/skills/why` (13 files)
+- `references/pstack/skills/why` (1 file)
 
 ### mattpocock
 
