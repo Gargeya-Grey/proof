@@ -20,8 +20,6 @@ MAX_TOTAL_DESCRIPTION = 1200  # always-on cost: all model-visible descriptions t
 # Links that are broken in the upstream tree too. Key: (file relative to plugins/proof, link target).
 # Reason for every entry: "broken upstream". Fill only after checking the upstream tarball.
 BROKEN_UPSTREAM = {
-    # Template placeholder "[PR #123](url)"; the file is byte-identical to upstream.
-    ("references/pstack/skills/why/references/synthesizer-prompt.md", "url"): "broken upstream",
     # statechart is not vendored (3.5 MB of TLA+ tooling); the router maps the name (Overrides).
     ("references/pstack/skills/create-formal-verification-skill/SKILL.md", "../statechart/SKILL.md"): "not vendored",
 }
@@ -244,16 +242,10 @@ UNREACHED_PSTACK = {
 # file, or a file in this set with none, fails test_07_every_vendored_pstack_skill_has_a_pointer.
 # Limit: a pointer that exists only in one of these files is not seen (DECISIONS.md D16).
 FENCED_TEXT = {
-    "references/pstack/skills/how/references/explainer-prompt.md",
     "references/pstack/skills/interrogate/references/reviewer-prompt.md",
-    "references/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md",
     "references/pstack/skills/poteto-mode/references/bugbot-triage.md",
     "references/pstack/skills/show-me-your-work/SKILL.md",
     "references/pstack/skills/typescript-best-practices/references/patterns.md",
-    "references/pstack/skills/why/references/sources/code-archaeology.md",
-    "references/pstack/skills/why/references/sources/databricks.md",
-    "references/pstack/skills/why/references/sources/datadog.md",
-    "references/pstack/skills/why/references/sources/sentry.md",
     "skills/codebase-design/SKILL.md",
     "skills/grilling/SKILL.md",
     "skills/tdd/mocking.md",
@@ -318,7 +310,7 @@ class ReachTests(unittest.TestCase):
         rel = "references/pstack/skills/principle-type-system-discipline/SKILL.md"
         texts = _pointer_texts()
         self.assertEqual(_reach_problems(texts), [], "the real text must pass")
-        pointer = "For TypeScript syntax, see the `typescript-best-practices` skill."
+        pointer = "For TypeScript syntax, see the **typescript-best-practices** skill."
         self.assertIn(pointer, texts[rel])
         for example in ("Example:\n```\nsee the `typescript-best-practices` skill\n    ```\n",
                         "- item\n  ```\n  `typescript-best-practices`\n  ```\n"):
@@ -386,7 +378,7 @@ class ReachTests(unittest.TestCase):
         for part in ("write a task file before any worker starts", "Economy worker contract",
                      "one review of the combined diff against the task file"):
             self.assertIn(part, units[0])
-        swarm = [line for line in lines if line.startswith("| swarm, Orchestrate")]
+        swarm = [line for line in lines if line.startswith("| swarm, Autopilot-full")]
         self.assertEqual(len(swarm), 1)
         self.assertIn("parallel-units route", swarm[0])
         formal = [line for line in lines if line.startswith("| Prove an invariant")]

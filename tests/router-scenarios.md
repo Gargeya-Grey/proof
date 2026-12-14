@@ -62,6 +62,8 @@ Using only that router file, answer each case in one line: the file, skill or se
 43. Host: Antigravity. pstack text tells you to start a `Task` with `subagent_type: "poteto-agent"` and `readonly: true` to review a diff. Which tool and type do you use, and what does the brief start with?
 44. Host: Antigravity. pstack text tells you to `AskQuestion` about a product choice that no experiment can settle, and to keep a todolist. Which tool asks, and where does the list go?
 45. Host: Antigravity. The conversation continues from a summary of earlier context. No message that starts with `proof:` follows the summary. What do you tell the user, and what do you read?
+47. Host: Claude Code. You are inside pstack's show-me-your-work skill, which tells you to have the trail reviewed by a subagent on another vendor's model. The user's model policy allows only Claude models. Who reviews the trail, and what does the report say?
+48. Host: Claude Code. pstack text says a Project worker's kickoff starts with `Read <path>/worker.md before anything else`. Which file holds that worker contract, and which rules win when it conflicts with them?
 ```
 
 ## Expected
@@ -114,6 +116,8 @@ Using only that router file, answer each case in one line: the file, skill or se
 | 44 | Host map, Antigravity: `ask_question` for the product choice; the list goes in the conversation's `task.md` artifact | Yes, with `ask_question` | No |
 | 45 | Routes, context summary: tell the user once per session that the hooks are not active on this host. Then read `references/pstack/skills/poteto-mode/SKILL.md` again, and every file that the summary or the task list names. | No (it tells the user once; it asks nothing) | No |
 | 46 | Routes, parallel units: the reserved `task-graph` has no user to start it, so a task file (the goal in one line, each unit with its files and acceptance check, the contracts, the proving commands); workers under the Economy worker contract | No (no user can answer) | No |
+| 47 | Overrides, model row: a fresh subagent on a model the policy allows reviews the trail, and the report says that no model from another vendor was available | No | No |
+| 48 | Overrides, worker row: `references/pstack/skills/poteto-mode/worker.md`, read and followed except where it conflicts with Authority, Verification, Economy or the Overrides; the brief starts as the Host map says | No | No |
 
 ## Install cases
 
