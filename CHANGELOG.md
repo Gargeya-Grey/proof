@@ -10,10 +10,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Changed
 
 - Upstream pstack 0.15.36 → 0.15.51 (`c742dd6` → `aa9d1df`): 48 changed, 1 added, 20 removed files.
-- `work` skill: new Overrides row for upstream's `poteto-mode/worker.md` kickoff rule: follow it except where it conflicts with Authority, Verification, Economy or the Overrides.
-- `work` skill: the model row also covers upstream's new model slugs, panel role lines and the `model:` line in `poteto-agent.md`, and says not to send the user to `/setup-pstack`. Without a model from another vendor, a panel runs on the allowed models and the cross-vendor judge is skipped and reported, as arena's Phase C allows.
+- `work` skill: new Overrides row for upstream's `poteto-mode/worker.md` kickoff rule: read it at `references/pstack/skills/poteto-mode/worker.md` and follow it except where it conflicts with Authority, Verification, Economy or the Overrides.
+- `work` skill: the model row also covers upstream's new model slugs, panel role lines and the `model:` line in `poteto-agent.md`, and says not to send the user to `/setup-pstack`. Without a model from another vendor, a panel runs on the allowed models and the cross-vendor judge is skipped and reported, as arena's Phase C allows. Upstream's new cross-vendor trail review (show-me-your-work) goes to a fresh subagent on an allowed model, and the report says so.
 - `work` skill: removed the rows for upstream's deleted Orchestrate playbook and `check-plan.mjs`, and updated the quotes that upstream reworded, in upstream's own words.
-- Tests: dropped entries for files that upstream deleted.
+- Tests: dropped entries for files that upstream deleted. New router scenarios 47 and 48 cover the worker row and the trail-review fallback.
 
 Upstream: pstack 0.15.51 (`aa9d1df`), mattpocock/skills v1.3.2 (`d1478fc`).
 
