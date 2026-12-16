@@ -231,7 +231,6 @@ REFDEF_RE = re.compile(r"(?m)^\s{0,3}\[[^\]\n]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 # A vendored pstack skill is reached only through a pointer in other text (DECISIONS.md D16).
 # These have no pointer anywhere; an agent reaches them only when the user names them.
 UNREACHED_PSTACK = {
-    "blast-radius": "no pointer upstream; the router has no route for it yet",
     "recall": "no pointer upstream; the router has no route for it yet",
 }
 

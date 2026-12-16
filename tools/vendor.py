@@ -465,7 +465,11 @@ def _text_files(paths, read):
 def _router_text():
     if not ROUTER.is_file():
         raise VendorError(f"router not found: {ROUTER.relative_to(ROOT).as_posix()}")
-    return ROUTER.read_bytes().decode("utf-8")
+    parts = [ROUTER.read_bytes().decode("utf-8")]
+    overrides = ROUTER.parent / "PSTACK-OVERRIDES.md"
+    if overrides.is_file():
+        parts.append(overrides.read_bytes().decode("utf-8"))
+    return "\n".join(parts)
 
 
 def require_consistent(cfg, lock):
