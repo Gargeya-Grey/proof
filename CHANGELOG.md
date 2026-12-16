@@ -5,6 +5,16 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-16
+
+### Changed
+
+- `work` skill: promoted `Routes` directly below `Size the task first` and added direct 1-hop routes for `blast-radius` (shared/core edits) and `benchmark-checklist` + `principle-explain-the-number` (perf/CI claims).
+- `work` skill: moved Cursor-specific pstack `Overrides` and `Host map` into disclosed sibling reference `skills/work/PSTACK-OVERRIDES.md` so the router stays compact on the hot path while keeping every pstack mapping reachable.
+- `work` skill: lowered the outside-reviewer cap in `Economy` from 4 rounds to 2 rounds max.
+
+Upstream: pstack 0.15.51 (`aa9d1df`), mattpocock/skills v1.3.2 (`d1478fc`).
+
 ## [0.10.0] - 2026-12-15
 
 ### Changed
