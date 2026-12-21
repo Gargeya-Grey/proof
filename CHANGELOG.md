@@ -5,6 +5,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-21
+
+### Fixed
+
+- Hooks: after a context summary, an armed edit gate no longer shows a message to the user. The agent still gets the reload notice and the gate still refuses edits until the hub is read. The user still sees the warning when the gate is NOT active.
+
+Upstream: pstack 0.15.51 (`aa9d1df`), mattpocock/skills v1.3.2 (`d1478fc`).
+
 ## [0.10.1] - 2026-12-16
 
 ### Changed

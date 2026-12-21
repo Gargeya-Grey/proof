@@ -159,10 +159,7 @@ class SessionStartTests(HookCase):
         # the order: skill, then hub, then summary files, then instruction files
         order = [context.index(s) for s in ("`work` skill again", str(HUB), "Active proof files", "AGENTS.md")]
         self.assertEqual(order, sorted(order))
-        message = body["systemMessage"]
-        self.assertTrue(message.startswith("proof:"))
-        self.assertLessEqual(len(message), MESSAGE_CAP)
-        self.assertNotIn("NOT active", message)
+        self.assertNotIn("systemMessage", body)  # an armed gate shows the user nothing
 
     def test_03_compact_writes_marker_and_injects_context(self):
         for shape in (CLAUDE, CODEX):
@@ -517,6 +514,7 @@ class ProofInUseTests(HookCase):
         self.assertEqual(rc, 0)
         body = json.loads(out)
         self.assertIn("NOT active", body["systemMessage"])
+        self.assertLessEqual(len(body["systemMessage"]), MESSAGE_CAP)
         context = body["hookSpecificOutput"]["additionalContext"]
         self.assertTrue(context.startswith("proof:"))
         # Codex review round 4: the model must not be told that a gate enforces the reload.
