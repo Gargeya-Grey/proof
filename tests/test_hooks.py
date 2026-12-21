@@ -268,6 +268,48 @@ class GateTests(HookCase):
         self.assertAllowed(self.gate("Edit"))
 
 
+class SubagentCompactionTests(HookCase):
+    """A subagent shares its parent's session_id, so the marker is the parent's. Claude Code 2.1.332
+    fires SessionStart with source "compact" inside a subagent too, with agent_id, agent_type and the
+    parent's transcript_path (captured from a real headless run, 2026-12-21)."""
+
+    SUB = {"agent_id": "a62a20e757e8066bb", "agent_type": "general-purpose"}
+
+    def sub_event(self, sub, event, **fields):
+        fields.update(self.SUB)
+        rc, out, err = self.run_hook(sub, payload(CLAUDE, event, **fields))
+        self.assertEqual(rc, 0, err)
+        return out
+
+    def test_28_a_subagent_compaction_does_not_gate_the_parent(self):
+        out = self.sub_event("session-start", "SessionStart", source="compact")
+        self.assertFalse(self.marker().exists())
+        self.assertAllowed(self.gate("Bash"))
+        self.assertAllowed(self.gate("Edit"))
+        body = json.loads(out)
+        context = body["hookSpecificOutput"]["additionalContext"]
+        self.assertTrue(context.startswith("proof:"), context)
+        self.assertIn(str(HUB), context)
+        self.assertNotIn("A gate denies", context)
+        self.assertIn("No gate enforces this in a subagent", context)
+        self.assertNotIn("systemMessage", body)  # nothing is wrong, so the user sees nothing
+
+    def test_29_nothing_a_subagent_sends_touches_the_parents_marker(self):
+        self.compact()
+        armed = self.marker().read_bytes()
+        read_hub = {"tool_name": "Read", "tool_input": {"file_path": str(HUB)}}
+        for sub, event, fields in (
+            ("precompact", "PreCompact", {"trigger": "auto"}),
+            ("session-start", "SessionStart", {"source": "compact"}),
+            ("gate", "PreToolUse", dict(read_hub)),
+            ("release", "PostToolUse", dict(read_hub)),
+        ):
+            with self.subTest(event=event):
+                self.sub_event(sub, event, **fields)
+                self.assertEqual(self.marker().read_bytes(), armed)
+        self.assertDenied(self.gate("Bash"))
+
+
 class ReleaseTests(HookCase):
     def test_20_gate_allows_after_a_read_of_the_hub(self):
         self.compact()
