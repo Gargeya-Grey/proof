@@ -5,6 +5,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-21
+
+### Fixed
+
+- Hooks: a context summary inside a subagent no longer arms the edit gate of the parent session, which refused the parent's shell commands and edits although its context was not summarized. The subagent still gets the reload notice, which now says that no gate enforces it there.
+
+Upstream: pstack 0.15.51 (`aa9d1df`), mattpocock/skills v1.3.2 (`d1478fc`).
+
 ## [0.10.2] - 2026-12-21
 
 ### Fixed

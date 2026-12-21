@@ -298,10 +298,13 @@ def do_precompact(data):
     emit(clip(text, PRECOMPACT_CAP))
 
 
-def session_context(hub, router, gate_active=True):
-    last = ("A gate denies file edits and shell commands until the hub has been read."
-            if gate_active else
-            "No gate enforces this in this session (the hook could not arm it): do these steps yourself.")
+def session_context(hub, router, gate_active=True, subagent=False):
+    if subagent:
+        last = "No gate enforces this in a subagent: do these steps yourself."
+    elif gate_active:
+        last = "A gate denies file edits and shell commands until the hub has been read."
+    else:
+        last = "No gate enforces this in this session (the hook could not arm it): do these steps yourself."
     text = (
         "proof: the context was just summarized. Before any edit, do these in order. "
         "1) Load the `work` skill again (Claude Code: Skill `proof:work`; other hosts: the "
@@ -405,6 +408,18 @@ def do_session_start(data):
     if used is False:
         return  # proof was not in use in this session: no notice, no gate
     hub, router = str(HUB), str(ROUTER)
+    if is_subagent(data):
+        # A subagent shares its parent's session_id, so a marker written here would gate the parent,
+        # whose context was not summarized. Send the notice only.
+        emit_json(
+            {
+                "hookSpecificOutput": {
+                    "hookEventName": "SessionStart",
+                    "additionalContext": session_context(hub, router, subagent=True),
+                },
+            }
+        )
+        return
 
     gate_active = False
     try:
