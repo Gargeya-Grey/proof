@@ -430,22 +430,19 @@ def do_session_start(data):
     except (OSError, Fault) as exc:
         warn("cannot write marker: %s" % exc)
 
-    if gate_active:
-        message = "proof: context summarized. The agent must re-read the pstack hub before its next edit."
-    else:
-        message = (
+    output = {
+        "hookSpecificOutput": {
+            "hookEventName": "SessionStart",
+            "additionalContext": session_context(hub, router, gate_active),
+        },
+    }
+    if not gate_active:  # the host shows systemMessage to the user: speak only when the gate is off
+        output["systemMessage"] = clip(
             "proof: context summarized, but the edit gate is NOT active "
-            "(no readable transcript, or the temp folder is not writable). Only the reload notice was sent."
+            "(no readable transcript, or the temp folder is not writable). Only the reload notice was sent.",
+            MESSAGE_CAP,
         )
-    emit_json(
-        {
-            "systemMessage": clip(message, MESSAGE_CAP),
-            "hookSpecificOutput": {
-                "hookEventName": "SessionStart",
-                "additionalContext": session_context(hub, router, gate_active),
-            },
-        }
-    )
+    emit_json(output)
 
 
 CHAIN_MARKS = (";", "&", "|", ">", "<", "`", "$(", "\n", "\r")
