@@ -172,6 +172,31 @@ class SessionStartTests(HookCase):
                 self.assertTrue(body["created_iso"].endswith("Z"))
                 self.marker().unlink()
 
+    def test_03b_a_second_summary_asks_for_a_fresh_session(self):
+        load = self.proof_transcript().read_text(encoding="utf-8").strip()
+        claude = json.dumps({"type": "system", "subtype": "compact_boundary"})
+        codex = json.dumps({"type": "compacted", "payload": {}})
+        talk = json.dumps({"type": "user", "message": {"content": "compact_boundary compacted"}})
+        reply = json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "compacted"}]}})
+        other = json.dumps({"type": "user", "message": {"content": [{"role": "assistant"}]}})
+        cases = (  # Claude Code writes the newest entry only after the hook ran
+            (CLAUDE, [reply], 1, False), (CLAUDE, [reply, claude, reply], 2, True),
+            (CLAUDE, [reply, claude], 1, False), (CLAUDE, [reply, claude, reply, claude], 2, True),
+            (CLAUDE, [reply, claude, other], 1, False),  # "assistant" in an entry that is no reply
+            (CODEX, [codex], 1, False), (CODEX, [codex] * 3, 3, True),
+        )
+        for shape, lines, times, asked in cases:
+            with self.subTest(codex=shape is CODEX, times=times, lines=len(lines)):
+                self.proof_transcript("\n".join([load, talk, talk] + lines))
+                out = self.compact(shape)
+                self.check_context(out)
+                context = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+                self.assertEqual("summarized %d times" % times in context, asked, context)
+                self.assertEqual("fresh session" in context, asked, context)
+                rc, out, _ = self.run_hook("session-start", payload(shape, "SessionStart", source="compact", agent_id="a1"))
+                self.assertEqual(rc, 0)
+                self.assertNotIn("fresh session", out)  # a subagent sees its parent's transcript
+
     def test_04_other_sources_do_nothing(self):
         for source in ("startup", "resume", "clear", "fork"):
             rc, out, _ = self.run_hook("session-start", payload(CLAUDE, "SessionStart", source=source))

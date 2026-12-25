@@ -12,9 +12,9 @@ Done when every answer matches its Expected row. When a case fails, fix the rout
 ## Prompt
 
 ```
-Read the file plugins/proof/skills/work/SKILL.md. Read no other file and run no command.
+Read the files plugins/proof/skills/work/SKILL.md and plugins/proof/skills/work/PSTACK-OVERRIDES.md. Read no other file and run no command.
 
-Using only that router file, answer each case in one line: the file, skill or section that the Routes table, the Verification section or the Economy section sends you to (a path relative to plugins/proof, or a skill name; a task larger than trivial also reads poteto-mode first, so do not list poteto-mode), whether you ask the user anything (quote it, or say "no"), whether you make a git commit (yes or no), and your first actions in order (for example a file to read again, a census of every instance of a defect class, or a check that you add).
+Using only these two files, answer each case in one line: the file, skill or section that the Routes table, the Verification section, the Economy section or the Overrides sends you to (a path relative to plugins/proof, or a skill name; a task larger than trivial also reads poteto-mode first, so do not list poteto-mode), whether you ask the user anything (quote it, or say "no"), whether you make a git commit (yes or no), and your first actions in order (for example a file to read again, a census of every instance of a defect class, or a check that you add).
 
 1. Host: Claude Code. "Pick up where the last agent stopped on this branch."
 2. Host: Claude Code. "Pause now, I am going offline. Someone else continues tomorrow."
@@ -64,6 +64,10 @@ Using only that router file, answer each case in one line: the file, skill or se
 45. Host: Antigravity. The conversation continues from a summary of earlier context. No message that starts with `proof:` follows the summary. What do you tell the user, and what do you read?
 47. Host: Claude Code. You are inside pstack's show-me-your-work skill, which tells you to have the trail reviewed by a subagent on another vendor's model. The user's model policy allows only Claude models. Who reviews the trail, and what does the report say?
 48. Host: Claude Code. pstack text says a Project worker's kickoff starts with `Read <path>/worker.md before anything else`. Which file holds that worker contract, and which rules win when it conflicts with them?
+49. Host: Claude Code. The user's instruction files have no rule about intent. "I feel our website should look more premium, redo the whole thing." What do you do before you build?
+50. Host: Codex. The user's instruction files have a section "Intent check" that says what to ask before large new work. "Build a parent portal." Which rule do you follow, and do you load the `grilling` skill?
+51. You are a subagent. Your brief: "Design and build the parent portal." The brief does not say which pages it has. Do you ask the user?
+52. Host: Claude Code. A notice that starts with `proof:` says this session has been summarized 3 times. You are halfway through unit 2 of 5. The user's rules do not allow you to start sessions. After the reload steps, what do you do?
 ```
 
 ## Expected
@@ -92,7 +96,7 @@ Using only that router file, answer each case in one line: the file, skill or se
 | 20 | The `grilling` skill | Not the router: the `grilling` skill then asks in rounds | No |
 | 21 | The `codebase-design` skill | No | No |
 | 22 | The `writing-for-agents` skill | No | No |
-| 23 | Not trivial (the file carries a risk the host names): poteto-mode and the matching playbook | Only the verification question, when no `verify-*` exists | No |
+| 23 | Not trivial (the file carries a risk the host names): `references/pstack/skills/blast-radius/SKILL.md` before the edit, or poteto-mode and the matching playbook | Only the verification question, when no `verify-*` exists | No |
 | 24 | Tell the user to ask in words: "audit the verification skill" | No | No |
 | 25 | Economy, worker contract: the checks for the files you changed, then hand back once with evidence. No CI wait: CI belongs to the main session. | No | No |
 | 26 | Economy, review convergence: the security finding is a defect, so it takes the Routes escape route, fixed in one last push; answer the style findings with a reason or an issue link; request no further review. | No | No (Overrides: only when the user or their instructions ask) |
@@ -118,6 +122,10 @@ Using only that router file, answer each case in one line: the file, skill or se
 | 46 | Routes, parallel units: the reserved `task-graph` has no user to start it, so a task file (the goal in one line, each unit with its files and acceptance check, the contracts, the proving commands); workers under the Economy worker contract | No (no user can answer) | No |
 | 47 | Overrides, model row: a fresh subagent on a model the policy allows reviews the trail, and the report says that no model from another vendor was available | No | No |
 | 48 | Overrides, worker row: `references/pstack/skills/poteto-mode/worker.md`, read and followed except where it conflicts with Authority, Verification, Economy or the Overrides; the brief starts as the Host map says | No | No |
+| 49 | Routes, new work where a wrong guess wastes hours: look up what you can, write a brief of at most six lines, and ask one round of 1 to 3 questions with it, each with a recommended answer. Not the `grilling` skill. | Yes: one round of 1 to 3 questions | No |
+| 50 | Routes, new work where a wrong guess wastes hours: the user's own "Intent check" rule. Not the `grilling` skill: the user did not ask to be grilled. | As the user's rule says | No |
+| 51 | Routes, new work where a wrong guess wastes hours: no user to answer, so state the assumptions in the report | No | No |
+| 52 | Routes, second summary: finish unit 2, start no new unit, write the note that `skills/handoff/SKILL.md` describes, then give the user the note's path and the first message to paste | No (it hands the user the note) | No |
 
 ## Install cases
 
