@@ -78,6 +78,7 @@ ROUTER = PLUGIN_ROOT / "skills" / "work" / "SKILL.md"
 
 MARKER_DIR = "proof-hooks"
 MARKER_MAX_AGE = 24 * 60 * 60  # seconds
+LONG_SESSION = 2  # context summaries after which the notice asks for a fresh session
 CONTEXT_CAP = 2000  # characters of additionalContext
 MESSAGE_CAP = 400  # characters of systemMessage
 DENY_REASON_CAP = 1000
@@ -298,7 +299,39 @@ def do_precompact(data):
     emit(clip(text, PRECOMPACT_CAP))
 
 
-def session_context(hub, router, gate_active=True, subagent=False):
+def summary_count(data):
+    """How many context summaries the session's transcript records: Claude Code writes a `system`
+    entry `compact_boundary`, Codex an entry `compacted`. 0 when the transcript cannot be read.
+    Claude Code writes the newest entry only after this hook ran (seen in a real run, 2026-12-25), so
+    an assistant turn after the last recorded summary means that the summary just made is missing."""
+    path = data.get("transcript_path") if isinstance(data, dict) else None
+    if not isinstance(path, str) or not path:
+        return 0
+    count = 0
+    newest_missing = False
+    try:
+        with open(path, "rb") as handle:
+            for raw in handle:
+                if b'"assistant"' in raw:
+                    newest_missing = True
+                if b"compact" not in raw:
+                    continue  # cheap filter before the JSON parse
+                try:
+                    entry = json.loads(raw.decode("utf-8", errors="replace"))
+                except ValueError:
+                    continue
+                if isinstance(entry, dict) and (
+                    entry.get("type") == "compacted"
+                    or (entry.get("type") == "system" and entry.get("subtype") == "compact_boundary")
+                ):
+                    count += 1
+                    newest_missing = False
+    except OSError:
+        return 0
+    return count + newest_missing
+
+
+def session_context(hub, router, gate_active=True, subagent=False, summaries=0):
     if subagent:
         last = "No gate enforces this in a subagent: do these steps yourself."
     elif gate_active:
@@ -315,6 +348,11 @@ def session_context(hub, router, gate_active=True, subagent=False):
         "then continue the playbook step the summary names. "
         "4) Read the repository's AGENTS.md and CLAUDE.md. %s" % (hub, router, last)
     )
+    if summaries >= LONG_SESSION and not subagent:
+        text += (
+            " This session has been summarized %d times: finish the unit in progress, then hand over to a "
+            "fresh session (Routes, the row on a second summary)." % summaries
+        )
     return clip(text, CONTEXT_CAP)
 
 
@@ -448,7 +486,7 @@ def do_session_start(data):
     output = {
         "hookSpecificOutput": {
             "hookEventName": "SessionStart",
-            "additionalContext": session_context(hub, router, gate_active),
+            "additionalContext": session_context(hub, router, gate_active, summaries=summary_count(data)),
         },
     }
     if not gate_active:  # the host shows systemMessage to the user: speak only when the gate is off

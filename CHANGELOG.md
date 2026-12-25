@@ -5,6 +5,17 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-25
+
+### Changed
+
+- `work` skill: new route for new work where a wrong guess wastes hours and the request leaves open what the user wants: the user's own intent rule first, else a six-line brief and one round of 1 to 3 questions with recommended answers. The `grilling` route now fires only when the user asks to be grilled or to stress-test a plan.
+- `work` skill: new route for a session summarized twice or more: finish the unit in progress, write the handoff note and continue in a fresh session.
+- Hooks: from the second context summary on, the reload notice names the count and asks for a fresh session. A subagent never gets that line.
+- Router scenarios: the prompt also allows `PSTACK-OVERRIDES.md`, which has held the Overrides and the Host map since 0.10.1.
+
+Upstream: pstack 0.15.51 (`aa9d1df`), mattpocock/skills v1.3.2 (`d1478fc`).
+
 ## [0.10.3] - 2026-12-21
 
 ### Fixed
