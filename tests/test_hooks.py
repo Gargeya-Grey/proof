@@ -178,9 +178,11 @@ class SessionStartTests(HookCase):
         codex = json.dumps({"type": "compacted", "payload": {}})
         talk = json.dumps({"type": "user", "message": {"content": "compact_boundary compacted"}})
         reply = json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "compacted"}]}})
+        other = json.dumps({"type": "user", "message": {"content": [{"role": "assistant"}]}})
         cases = (  # Claude Code writes the newest entry only after the hook ran
             (CLAUDE, [reply], 1, False), (CLAUDE, [reply, claude, reply], 2, True),
             (CLAUDE, [reply, claude], 1, False), (CLAUDE, [reply, claude, reply, claude], 2, True),
+            (CLAUDE, [reply, claude, other], 1, False),  # "assistant" in an entry that is no reply
             (CODEX, [codex], 1, False), (CODEX, [codex] * 3, 3, True),
         )
         for shape, lines, times, asked in cases:

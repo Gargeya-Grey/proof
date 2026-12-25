@@ -312,20 +312,21 @@ def summary_count(data):
     try:
         with open(path, "rb") as handle:
             for raw in handle:
-                if b'"assistant"' in raw:
-                    newest_missing = True
-                if b"compact" not in raw:
+                mark = b"compact_boundary" in raw or b'"compacted"' in raw
+                if not mark and (newest_missing or b'"assistant"' not in raw):
                     continue  # cheap filter before the JSON parse
                 try:
                     entry = json.loads(raw.decode("utf-8", errors="replace"))
                 except ValueError:
                     continue
-                if isinstance(entry, dict) and (
-                    entry.get("type") == "compacted"
-                    or (entry.get("type") == "system" and entry.get("subtype") == "compact_boundary")
-                ):
+                if not isinstance(entry, dict):
+                    continue
+                kind = entry.get("type")
+                if kind == "compacted" or (kind == "system" and entry.get("subtype") == "compact_boundary"):
                     count += 1
                     newest_missing = False
+                elif kind == "assistant":
+                    newest_missing = True
     except OSError:
         return 0
     return count + newest_missing
@@ -350,7 +351,7 @@ def session_context(hub, router, gate_active=True, subagent=False, summaries=0):
     )
     if summaries >= LONG_SESSION and not subagent:
         text += (
-            " This session has been summarized %d times: finish the unit in progress, then hand over to a "
+            " This session has been summarized %d times: finish the unit in progress; when work remains, hand over to a "
             "fresh session (Routes, the row on a second summary)." % summaries
         )
     return clip(text, CONTEXT_CAP)
@@ -446,6 +447,7 @@ def do_session_start(data):
     if used is False:
         return  # proof was not in use in this session: no notice, no gate
     hub, router = str(HUB), str(ROUTER)
+    summaries = 0 if is_subagent(data) else summary_count(data)  # before the marker: a timeout here must not arm the gate
     if is_subagent(data):
         # A subagent shares its parent's session_id, so a marker written here would gate the parent,
         # whose context was not summarized. Send the notice only.
@@ -486,7 +488,7 @@ def do_session_start(data):
     output = {
         "hookSpecificOutput": {
             "hookEventName": "SessionStart",
-            "additionalContext": session_context(hub, router, gate_active, summaries=summary_count(data)),
+            "additionalContext": session_context(hub, router, gate_active, summaries=summaries),
         },
     }
     if not gate_active:  # the host shows systemMessage to the user: speak only when the gate is off
